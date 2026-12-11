@@ -1,6 +1,7 @@
 import { CheckCircle2, Download, GitBranch, Info, RotateCcw } from 'lucide-react';
 import type { PredictResponse } from '../../types';
 import { FEATURE_DICTIONARY, formatFeatureValue } from '../../utils/dataDictionary';
+import { downloadScreeningPdf } from '../../utils/screeningPdf';
 import { Disclaimer } from '../common/Disclaimer';
 
 interface PredictionResultCardProps {
@@ -19,33 +20,7 @@ export function PredictionResultCard({
   const isClassOne = result.prediction === 1;
 
   const handleDownloadSummary = () => {
-    const lines = [
-      'RINGKASAN HASIL SKRINING (PROTOTIPE AKADEMIK)',
-      '================================================',
-      `Waktu Prediksi : ${new Date(result.created_at).toLocaleString('id-ID')}`,
-      patientLabel ? `Pasien         : ${patientLabel}` : 'Mode           : Skrining Mandiri (Tidak Disimpan)',
-      `Tipe Skrining  : ${result.screening_type === 'quick' ? 'Quick (5 Indikator)' : 'Full (21 Indikator)'}`,
-      `Model          : ${result.model.key} (v${result.model.version})`,
-      `Kelas Prediksi : ${result.label} (${isClassOne ? 'Kelompok Positif menurut model/dataset' : 'Kelompok Negatif menurut model/dataset'})`,
-      '',
-      'Jalur Keputusan Pohon (Decision Tree):',
-      ...result.decision_path.map((step, i) => `  ${i + 1}. ${step}`),
-      '',
-      'Ringkasan Input:',
-      ...Object.entries(submittedFeatures).map(
-        ([k, v]) => `  - ${FEATURE_DICTIONARY[k]?.label || k} (${k}): ${formatFeatureValue(k, v)}`
-      ),
-      '',
-      'PERINGATAN:',
-      result.disclaimer,
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `hasil-skrining-${result.screening_type}-${Date.now()}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadScreeningPdf({ result, submittedFeatures, patientLabel });
   };
 
   return (
