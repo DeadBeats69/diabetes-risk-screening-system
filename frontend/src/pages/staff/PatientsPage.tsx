@@ -9,7 +9,6 @@ export function PatientsPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
-  const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -32,12 +31,10 @@ export function PatientsPage() {
     setError(null);
     try {
       await api.createPatient({
-        patient_code: code,
         display_name: name,
         contact: contact || null,
         consent_recorded: true,
       });
-      setCode('');
       setName('');
       setContact('');
       setShowCreate(false);
@@ -73,17 +70,7 @@ export function PatientsPage() {
       {showCreate && (
         <form onSubmit={handleCreate} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
           <h2 className="text-sm font-bold text-slate-900">Pasien Baru</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Kode Pasien Unik *</label>
-              <input
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="Misal: PT-001"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">Nama Tampilan *</label>
               <input
@@ -155,7 +142,8 @@ export function PatientsPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
                 <tr>
-                  <th className="px-4 py-3">Kode</th>
+                  <th className="px-4 py-3">ID</th>
+                  <th className="px-4 py-3">Kode Pasien</th>
                   <th className="px-4 py-3">Nama Tampilan</th>
                   <th className="px-4 py-3">Terdaftar</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
@@ -164,6 +152,7 @@ export function PatientsPage() {
               <tbody className="divide-y divide-slate-100">
                 {patients.map((p) => (
                   <tr key={p.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-500">{p.id}</td>
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
                       {p.patient_code}
                     </td>

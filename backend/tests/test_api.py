@@ -126,10 +126,22 @@ def test_staff_patient_and_stored_screening_flow(client: TestClient) -> None:
     p_res = client.post(
         "/api/v1/patients",
         headers=headers,
-        json={"patient_code": "PT-001", "display_name": "Budi Santoso (Demo)", "consent_recorded": True},
+        json={"display_name": "Budi Santoso (Demo)", "consent_recorded": True},
     )
     assert p_res.status_code == 201, p_res.text
-    patient_id = p_res.json()["id"]
+    patient = p_res.json()
+    patient_id = patient["id"]
+    assert patient["id"] == 1
+    assert patient["patient_code"] == "PT-000001"
+
+    second_res = client.post(
+        "/api/v1/patients",
+        headers=headers,
+        json={"display_name": "Citra Dewi (Demo)", "consent_recorded": True},
+    )
+    assert second_res.status_code == 201, second_res.text
+    assert second_res.json()["id"] == 2
+    assert second_res.json()["patient_code"] == "PT-000002"
 
     # Create stored screening
     s_res = client.post(

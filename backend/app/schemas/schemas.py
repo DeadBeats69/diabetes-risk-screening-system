@@ -48,7 +48,6 @@ class UserUpdateRequest(BaseModel):
 
 # --- Patients ---
 class PatientCreateRequest(BaseModel):
-    patient_code: str = Field(min_length=2, max_length=40)
     display_name: str = Field(min_length=2, max_length=150)
     birth_date: Optional[date] = None
     contact: Optional[str] = Field(default=None, max_length=80)
@@ -65,7 +64,7 @@ class PatientUpdateRequest(BaseModel):
 class PatientOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: uuid.UUID
+    id: int
     patient_code: str
     display_name: str
     birth_date: Optional[date]
@@ -149,7 +148,7 @@ class PredictRequest(BaseModel):
 
 
 class StoredScreeningCreateRequest(PredictRequest):
-    patient_id: uuid.UUID
+    patient_id: int
     notes: Optional[str] = Field(default=None, max_length=1000)
 
 
@@ -170,7 +169,7 @@ class PredictResponse(BaseModel):
 
 class StoredScreeningOut(BaseModel):
     id: uuid.UUID
-    patient_id: Optional[uuid.UUID]
+    patient_id: Optional[int]
     patient_code: Optional[str] = None
     patient_name: Optional[str] = None
     created_by: Optional[uuid.UUID]

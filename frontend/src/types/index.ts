@@ -30,7 +30,7 @@ export interface PredictResponse {
 }
 
 export interface Patient {
-  id: string;
+  id: number;
   patient_code: string;
   display_name: string;
   birth_date: string | null;
@@ -44,7 +44,7 @@ export interface Patient {
 
 export interface StoredScreening {
   id: string;
-  patient_id: string | null;
+  patient_id: number | null;
   patient_code: string | null;
   patient_name: string | null;
   created_by: string | null;

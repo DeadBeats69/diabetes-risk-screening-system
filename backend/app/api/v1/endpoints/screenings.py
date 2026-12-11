@@ -49,7 +49,7 @@ def create_stored_screening(
 def list_screenings(
     screening_type: Optional[str] = Query(default=None, pattern="^(quick|full)$"),
     prediction: Optional[int] = Query(default=None, ge=0, le=1),
-    patient_id: Optional[uuid.UUID] = Query(default=None),
+    patient_id: Optional[int] = Query(default=None),
     date_from: Optional[datetime] = Query(default=None),
     date_to: Optional[datetime] = Query(default=None),
     limit: int = Query(default=100, ge=1, le=500),

@@ -49,16 +49,8 @@ def create_patient(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("staff", "admin")),
 ) -> PatientOut:
-    code = payload.patient_code.strip().upper()
-    existing = db.scalar(select(Patient).where(Patient.patient_code == code))
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Kode pasien '{code}' sudah terdaftar.",
-        )
-
     patient = Patient(
-        patient_code=code,
+        patient_code=f"TEMP-{uuid.uuid4().hex[:20]}",
         display_name=payload.display_name.strip(),
         birth_date=payload.birth_date,
         contact=payload.contact.strip() if payload.contact else None,
@@ -66,6 +58,8 @@ def create_patient(
         created_by=current_user.id,
     )
     db.add(patient)
+    db.flush()
+    patient.patient_code = f"PT-{patient.id:06d}"
     db.commit()
     db.refresh(patient)
     return PatientOut.model_validate(patient)
@@ -73,7 +67,7 @@ def create_patient(
 
 @router.get("/{patient_id}", response_model=PatientOut)
 def get_patient(
-    patient_id: uuid.UUID,
+    patient_id: int,
     db: Session = Depends(get_db),
     _: User = Depends(require_roles("staff", "admin")),
 ) -> PatientOut:
@@ -85,7 +79,7 @@ def get_patient(
 
 @router.patch("/{patient_id}", response_model=PatientOut)
 def update_patient(
-    patient_id: uuid.UUID,
+    patient_id: int,
     payload: PatientUpdateRequest,
     db: Session = Depends(get_db),
     _: User = Depends(require_roles("staff", "admin")),
@@ -110,7 +104,7 @@ def update_patient(
 
 @router.get("/{patient_id}/screenings", response_model=List[StoredScreeningOut])
 def get_patient_screenings(
-    patient_id: uuid.UUID,
+    patient_id: int,
     db: Session = Depends(get_db),
     _: User = Depends(require_roles("staff", "admin")),
 ) -> List[StoredScreeningOut]:

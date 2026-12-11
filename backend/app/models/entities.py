@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import (
+    Integer,
     JSON,
     Boolean,
     CheckConstraint,
@@ -54,7 +55,7 @@ class User(Base):
 class Patient(Base):
     __tablename__ = "patients"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     patient_code: Mapped[str] = mapped_column(String(40), unique=True, nullable=False, index=True)
     display_name: Mapped[str] = mapped_column(String(150), nullable=False)
     birth_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
@@ -96,7 +97,7 @@ class Screening(Base):
     __tablename__ = "screenings"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    patient_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("patients.id"), nullable=True, index=True)
+    patient_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("patients.id"), nullable=True, index=True)
     created_by: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("users.id"), nullable=True)
     model_version_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("model_versions.id"), nullable=False)
     screening_type: Mapped[str] = mapped_column(String(20), nullable=False, index=True)

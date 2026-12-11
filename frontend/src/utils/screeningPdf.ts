@@ -83,14 +83,14 @@ export function downloadScreeningPdf({
   writeText(`Model: ${result.model.key} (v${result.model.version})`);
   writeText(`Klasifikasi: ${result.label} (Kelas ${result.prediction})`);
 
-  writeSectionTitle('Jalur Keputusan Pohon');
-  if (result.decision_path.length === 0) {
-    writeText('Jalur keputusan tidak tersedia untuk hasil yang disimpan.');
-  } else {
-    result.decision_path.forEach((step, index) => {
-      writeText(`${index + 1}. ${step}`);
-    });
-  }
+  // writeSectionTitle('Jalur Keputusan Pohon');
+  // if (result.decision_path.length === 0) {
+  //   writeText('Jalur keputusan tidak tersedia untuk hasil yang disimpan.');
+  // } else {
+  //   result.decision_path.forEach((step, index) => {
+  //     writeText(`${index + 1}. ${step}`);
+  //   });
+  // }
 
   writeSectionTitle('Ringkasan Input');
   Object.entries(submittedFeatures).forEach(([key, value]) => {

@@ -81,22 +81,21 @@ export const api = {
   listPatients: (search = '') =>
     request<Patient[]>(`/patients${search ? `?search=${encodeURIComponent(search)}` : ''}`),
   createPatient: (payload: {
-    patient_code: string;
     display_name: string;
     birth_date?: string | null;
     contact?: string | null;
     consent_recorded: boolean;
   }) => request<Patient>('/patients', { method: 'POST', body: JSON.stringify(payload) }),
-  getPatient: (id: string) => request<Patient>(`/patients/${id}`),
+  getPatient: (id: number | string) => request<Patient>(`/patients/${id}`),
   updatePatient: (
-    id: string,
+    id: number | string,
     payload: { display_name?: string; birth_date?: string | null; contact?: string | null; archived?: boolean }
   ) => request<Patient>(`/patients/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
-  getPatientScreenings: (id: string) => request<StoredScreening[]>(`/patients/${id}/screenings`),
+  getPatientScreenings: (id: number | string) => request<StoredScreening[]>(`/patients/${id}/screenings`),
 
   // Stored Screenings
   createStoredScreening: (payload: {
-    patient_id: string;
+    patient_id: number;
     screening_type: ScreeningType;
     features: Record<string, number>;
     notes?: string;

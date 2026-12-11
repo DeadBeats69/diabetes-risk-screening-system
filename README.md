@@ -147,6 +147,15 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
+Jika Anda memakai database lama dari versi sebelumnya, jalankan migrasi setelah setup virtual environment dan sebelum memulai backend:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Migrasi ini mengubah `id` pasien menjadi integer auto-increment dan membuat `patient_code` dengan format `PT-000001`.
+
 Jika PowerShell memblokir `Activate.ps1` karena execution policy, gunakan Python dari virtual environment secara langsung:
 
 ```powershell

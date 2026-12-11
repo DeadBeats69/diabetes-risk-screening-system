@@ -49,7 +49,7 @@ export function QuickScreeningPage() {
     try {
       if (patientId) {
         const stored = await api.createStoredScreening({
-          patient_id: patientId,
+          patient_id: Number(patientId),
           screening_type: 'quick',
           features: values,
           notes: notes.trim() || undefined,
