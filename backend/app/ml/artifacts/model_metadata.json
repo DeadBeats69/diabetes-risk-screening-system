@@ -1,6 +1,6 @@
 {
   "model_version": "1.0.0",
-  "trained_at": "2026-12-11T11:23:29.094283+00:00",
+  "trained_at": "2026-12-11T11:37:07.743846+00:00",
   "target": "Diabetes_binary",
   "class_labels": {
     "0": "class_0 (tidak terindikasi kelompok diabetes menurut model/dataset)",
