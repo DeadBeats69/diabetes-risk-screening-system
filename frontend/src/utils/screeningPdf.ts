@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import type { PredictResponse } from '../types';
+import type { PredictResponse, StoredScreening } from '../types';
 import { FEATURE_DICTIONARY, formatFeatureValue } from './dataDictionary';
 
 interface ScreeningPdfOptions {
@@ -117,4 +117,28 @@ export function downloadScreeningPdf({
   });
 
   doc.save(`hasil-skrining-${result.screening_type}-${Date.now()}.pdf`);
+}
+
+export function downloadStoredScreeningPdf(screening: StoredScreening): void {
+  if (!screening.answers) return;
+
+  downloadScreeningPdf({
+    result: {
+      prediction: screening.prediction,
+      label: screening.prediction === 1 ? 'class_1' : 'class_0',
+      screening_type: screening.screening_type,
+      model: {
+        key: screening.model_key,
+        version: screening.model_version,
+      },
+      created_at: screening.created_at,
+      decision_path: [],
+      disclaimer: screening.disclaimer,
+    },
+    submittedFeatures: screening.answers,
+    patientLabel:
+      screening.patient_name && screening.patient_code
+        ? `${screening.patient_name} (${screening.patient_code})`
+        : undefined,
+  });
 }

@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Eye, History, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Download, Eye, History, Search, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { StoredScreening } from '../../types';
 import { FEATURE_DICTIONARY, formatFeatureValue } from '../../utils/dataDictionary';
+import { downloadStoredScreeningPdf } from '../../utils/screeningPdf';
 
 export function ScreeningHistoryPage() {
   const [items, setItems] = useState<StoredScreening[]>([]);
+  const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [predFilter, setPredFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,6 +33,25 @@ export function ScreeningHistoryPage() {
     setSelected(detail);
   };
 
+  const filteredItems = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return items;
+
+    return items.filter((item) =>
+      [
+        item.patient_name,
+        item.patient_code,
+        item.screening_type,
+        item.result_label,
+        item.model_key,
+        item.model_version,
+        new Date(item.created_at).toLocaleString('id-ID'),
+      ]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(query))
+    );
+  }, [items, search]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -44,7 +65,17 @@ export function ScreeningHistoryPage() {
           </p>
         </div>
 
-        <div className="flex gap-2 text-sm">
+        <div className="flex flex-wrap gap-2 text-sm">
+          <div className="relative">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari pasien, mode, model..."
+              className="w-64 rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs focus:border-teal-600 focus:outline-none"
+            />
+          </div>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
@@ -69,7 +100,7 @@ export function ScreeningHistoryPage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-6 text-sm text-slate-500">Memuat riwayat skrining...</div>
-        ) : items.length === 0 ? (
+        ) : filteredItems.length === 0 ? (
           <div className="p-6 text-center text-sm text-slate-500">Belum ada riwayat skrining.</div>
         ) : (
           <div className="overflow-x-auto">
@@ -85,7 +116,7 @@ export function ScreeningHistoryPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {items.map((s) => (
+                {filteredItems.map((s) => (
                   <tr key={s.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 text-xs text-slate-600">
                       {new Date(s.created_at).toLocaleString('id-ID')}
@@ -148,6 +179,16 @@ export function ScreeningHistoryPage() {
               <div><strong>Model:</strong> {selected.model_key} v{selected.model_version}</div>
               <div><strong>Catatan:</strong> {selected.notes || '-'}</div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => downloadStoredScreeningPdf(selected)}
+              disabled={!selected.answers}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              Unduh Ringkasan PDF
+            </button>
 
             {selected.answers && (
               <div>
