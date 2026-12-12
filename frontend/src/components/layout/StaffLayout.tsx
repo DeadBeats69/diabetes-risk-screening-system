@@ -28,8 +28,8 @@ export function StaffLayout() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-100 md:flex">
+    <div className="min-h-screen bg-slate-50">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-y-auto bg-slate-900 text-slate-100 md:flex">
         <div className="border-b border-slate-800 px-5 py-4">
           <Link to="/staff/dashboard" className="flex items-center gap-2.5 font-semibold">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500 text-slate-950">
@@ -101,7 +101,7 @@ export function StaffLayout() {
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex min-h-screen flex-col min-w-0 md:ml-64">
         <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
           <Link to="/staff/dashboard" className="font-semibold text-slate-900">
             Panel Petugas
