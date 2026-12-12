@@ -174,6 +174,8 @@ Biarkan terminal ini tetap berjalan. Backend berhasil jika:
 
 Saat pertama kali dijalankan, backend akan membuat tabel database, memuat model ML, dan membuat akun admin/staff sesuai konfigurasi `.env`.
 
+Pada environment `development`, backend juga menambahkan 20 pasien demo anonim beserta hasil skrining Full dari 20 baris pertama dataset BRFSS 2015 yang telah dibersihkan. Data ini hanya dibuat sekali dan tidak akan diduplikasi jika backend dijalankan ulang.
+
 ### 5. Setup dan Jalankan Frontend
 
 Buka **Terminal 2** baru di folder root proyek:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.base import Base
+from app.db.demo_data import seed_demo_screenings
 from app.db.session import SessionLocal, engine
 from app.ml.predictor import model_registry
 from app.models.entities import ModelVersion, User
@@ -29,7 +30,7 @@ def sync_model_versions(db: Session) -> None:
     trained_at = (
         datetime.fromisoformat(trained_at_raw)
         if trained_at_raw
-        else datetime.now(timezone.utc)
+        else datetime.now(UTC)
     )
     sklearn_version = str(meta.get("environment", {}).get("scikit_learn_version", "unknown"))
 
@@ -96,9 +97,26 @@ def seed_default_users(db: Session) -> None:
     db.commit()
 
 
+def seed_development_demo_data(db: Session) -> None:
+    settings = get_settings()
+    if settings.app_env != "development":
+        return
+
+    staff = db.scalar(
+        select(User).where(User.email == settings.default_staff_email)
+    )
+    if staff is None:
+        raise RuntimeError("Akun staff default belum tersedia untuk seeding data demo.")
+
+    count = seed_demo_screenings(db, staff.id)
+    if count:
+        logger.info("Menambahkan %s data demo skrining dari dataset bersih.", count)
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         sync_model_versions(db)
         seed_default_users(db)
+        seed_development_demo_data(db)
     logger.info("Database initialized and seeded.")

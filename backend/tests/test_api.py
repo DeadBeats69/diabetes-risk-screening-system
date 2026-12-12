@@ -13,9 +13,10 @@ TEST_DB = Path(__file__).resolve().parent / "test_screening.db"
 if TEST_DB.exists():
     TEST_DB.unlink()
 os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB.as_posix()}"
+os.environ["APP_ENV"] = "test"
 
-from app.db.session import engine  # noqa: E402
-from app.main import app  # noqa: E402
+from app.db.session import engine
+from app.main import app
 
 
 @pytest.fixture(scope="module")
