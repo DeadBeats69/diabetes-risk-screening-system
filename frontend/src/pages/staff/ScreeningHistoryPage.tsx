@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Eye, History, Search, X } from 'lucide-react';
+import { ArrowDownAZ, ArrowUpAZ, Download, Eye, History, Search, X } from 'lucide-react';
 import { api } from '../../services/api';
 import type { StoredScreening } from '../../types';
 import { FEATURE_DICTIONARY, formatFeatureValue } from '../../utils/dataDictionary';
@@ -12,6 +12,8 @@ export function ScreeningHistoryPage() {
   const [predFilter, setPredFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<StoredScreening | null>(null);
+  const [sortField, setSortField] = useState<'created_at' | 'patient_name' | 'screening_type' | 'result_label' | 'model_key'>('created_at');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   const load = () => {
     setLoading(true);
@@ -35,22 +37,32 @@ export function ScreeningHistoryPage() {
 
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return items;
+    const filtered = query
+      ? items.filter((item) =>
+          [
+            item.patient_name,
+            item.patient_code,
+            item.screening_type,
+            item.result_label,
+            item.model_key,
+            item.model_version,
+            new Date(item.created_at).toLocaleString('id-ID'),
+          ]
+            .filter(Boolean)
+            .some((value) => value!.toLowerCase().includes(query))
+        )
+      : items;
 
-    return items.filter((item) =>
-      [
-        item.patient_name,
-        item.patient_code,
-        item.screening_type,
-        item.result_label,
-        item.model_key,
-        item.model_version,
-        new Date(item.created_at).toLocaleString('id-ID'),
-      ]
-        .filter(Boolean)
-        .some((value) => value!.toLowerCase().includes(query))
-    );
-  }, [items, search]);
+    return [...filtered].sort((a, b) => {
+      let comparison = 0;
+      if (sortField === 'created_at') {
+        comparison = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      } else {
+        comparison = (a[sortField] || '').localeCompare(b[sortField] || '', 'id');
+      }
+      return sortDirection === 'asc' ? comparison : -comparison;
+    });
+  }, [items, search, sortDirection, sortField]);
 
   return (
     <div className="space-y-6">
@@ -94,6 +106,26 @@ export function ScreeningHistoryPage() {
             <option value="0">Kelas 0</option>
             <option value="1">Kelas 1</option>
           </select>
+          <select
+            value={sortField}
+            onChange={(e) => setSortField(e.target.value as typeof sortField)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            aria-label="Urutkan berdasarkan"
+          >
+            <option value="created_at">Urutkan: Waktu</option>
+            <option value="patient_name">Urutkan: Pasien</option>
+            <option value="screening_type">Urutkan: Mode</option>
+            <option value="result_label">Urutkan: Klasifikasi</option>
+            <option value="model_key">Urutkan: Model</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setSortDirection((value) => (value === 'asc' ? 'desc' : 'asc'))}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            {sortDirection === 'asc' ? <ArrowUpAZ className="h-4 w-4" /> : <ArrowDownAZ className="h-4 w-4" />}
+            {sortDirection === 'asc' ? 'Ascending' : 'Descending'}
+          </button>
         </div>
       </div>
 

@@ -90,7 +90,7 @@ def update_patient(
 
     if payload.display_name is not None:
         patient.display_name = payload.display_name.strip()
-    if payload.birth_date is not None:
+    if "birth_date" in payload.model_fields_set:
         patient.birth_date = payload.birth_date
     if payload.contact is not None:
         patient.contact = payload.contact.strip() or None

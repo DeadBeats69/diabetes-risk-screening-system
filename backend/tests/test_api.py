@@ -135,6 +135,28 @@ def test_staff_patient_and_stored_screening_flow(client: TestClient) -> None:
     assert patient["id"] == 1
     assert patient["patient_code"] == "PT-000001"
 
+    update_res = client.patch(
+        f"/api/v1/patients/{patient_id}",
+        headers=headers,
+        json={
+            "display_name": "Budi Santoso (Diperbarui)",
+            "birth_date": "1990-05-12",
+            "contact": "081234567890",
+        },
+    )
+    assert update_res.status_code == 200, update_res.text
+    assert update_res.json()["display_name"] == "Budi Santoso (Diperbarui)"
+    assert update_res.json()["birth_date"] == "1990-05-12"
+    assert update_res.json()["contact"] == "081234567890"
+
+    clear_birth_date_res = client.patch(
+        f"/api/v1/patients/{patient_id}",
+        headers=headers,
+        json={"birth_date": None},
+    )
+    assert clear_birth_date_res.status_code == 200, clear_birth_date_res.text
+    assert clear_birth_date_res.json()["birth_date"] is None
+
     second_res = client.post(
         "/api/v1/patients",
         headers=headers,
