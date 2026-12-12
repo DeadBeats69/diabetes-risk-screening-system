@@ -129,6 +129,13 @@ export function ScreeningHistoryPage() {
         </div>
       </div>
 
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-xs">
+        <span className="font-medium text-slate-700">Total Riwayat Skrining</span>
+        <span className="rounded-full bg-teal-50 px-3 py-1 font-semibold text-teal-700">
+          {filteredItems.length.toLocaleString('id-ID')} record
+        </span>
+      </div>
+
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-6 text-sm text-slate-500">Memuat riwayat skrining...</div>
